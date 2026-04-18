@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis Sentimen</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container dashboard-container">
+        <header>
+            <p>Ringkasan performa dan integritas data analisis.</p>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <a href="/" class="nav-link">Kembali ke Beranda</a>
+                <button onclick="clearHistory()" style="background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.25rem 0.75rem; border-radius: 0.25rem; cursor: pointer; font-size: 0.9rem;">Hapus Riwayat</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Summary Cards -->
+            <div class="summary-grid">
+                <div class="card summary-card">
+                    <h3>Total Review</h3>
+                    <p id="totalReviews" class="summary-value">0</p>
+                </div>
+                <div class="card summary-card">
+                    <h3>Rata-rata Confidence</h3>
+                    <p id="avgConfidence" class="summary-value">0%</p>
+                </div>
+                <div class="card summary-card positive">
+                    <h3>Positif</h3>
+                    <p id="totalPositive" class="summary-value">0</p>
+                </div>
+                <div class="card summary-card negative">
+                    <h3>Negatif</h3>
+                    <p id="totalNegative" class="summary-value">0</p>
+                </div>
+                <div class="card summary-card neutral">
+                    <h3>Netral</h3>
+                    <p id="totalNeutral" class="summary-value">0</p>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="card chart-card">
+                    <h3>Distribusi Sentimen</h3>
+                    <canvas id="dashboardChart"></canvas>
+                </div>
+                <!-- Optional: Line chart could go here if we implemented time series query similarly -->
+            </div>
+
+            <!-- Wordclouds Section -->
+            <div class="wordcloud-grid">
+                <div class="card wordcloud-card-dash">
+                    <h3>Dominan Positif</h3>
+                    <img id="wcPositive" alt="Wordcloud Positif" />
+                </div>
+                <div class="card wordcloud-card-dash">
+                    <h3>Dominan Negatif</h3>
+                    <img id="wcNegative" alt="Wordcloud Negatif" />
+                </div>
+            </div>
+
+            <!-- Data Table Section -->
+            <div class="card table-card">
+                <div class="table-header">
+                    <h3>Data Review Terbaru</h3>
+                    <select id="filterSentiment" onchange="filterTable()">
+                        <option value="all">Semua Sentimen</option>
+                        <option value="Positive">Positif</option>
+                        <option value="Neutral">Netral</option>
+                        <option value="Negative">Negatif</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table id="reviewsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Teks Ulasan</th>
+                                <th>Sentimen</th>
+                                <th>Confidence</th>
+                                <th>Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Rows will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Flask & Transformers</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Sentimen Indonesia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Analisis Sentimen AI</h1>
+            <p>Temukan emosi di balik teks ulasan Anda menggunakan IndoBERT.</p>
+            <div style="margin-top: 1rem;">
+                <a href="/dashboard"
+                    style="color: #94a3b8; text-decoration: none; border-bottom: 1px solid #94a3b8;">Lihat Dashboard</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="card input-section">
+                <textarea id="inputText"
+                    placeholder="Masukkan ulasan atau teks berbahasa Indonesia di sini..."></textarea>
+                <div class="button-container">
+                    <button id="analyzeBtn" onclick="analyzeSentiment()">Analisis Sekarang</button>
+                    <div id="loading" class="spinner" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div id="resultSection" class="results-grid" style="display: none;">
+                <div class="card sentiment-card">
+                    <h3>Hasil Analisis</h3>
+                    <div id="sentimentResult" class="sentiment-badge"></div>
+                    <p>Confidence Score: <span id="confidenceScore"></span></p>
+                </div>
+
+                <div class="card chart-card">
+                    <h3>Distribusi Sentimen</h3>
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+
+                <div class="card wordcloud-card">
+                    <h3>Wordcloud Dominan</h3>
+                    <img id="wordcloudImg" alt="Wordcloud akan muncul di sini" />
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Flask & Transformers</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
