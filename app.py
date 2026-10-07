@@ -11,7 +11,6 @@ from datetime import datetime
 
 app = Flask(__name__)
 
-# Database Config - Use absolute path in instance folder
 basedir = os.path.abspath(os.path.dirname(__file__))
 db_path = os.path.join(app.instance_path, 'sentiments.db')
 if not os.path.exists(app.instance_path):
@@ -21,7 +20,6 @@ app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
-# Database Model
 class Review(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     text = db.Column(db.Text, nullable=False)
@@ -38,17 +36,21 @@ class Review(db.Model):
             'timestamp': self.timestamp.isoformat()
         }
 
-# Load Model and Tokenizer (Global to load once)
 MODEL_NAME = "w11wo/indonesian-roberta-base-sentiment-classifier"
-print(f"Loading model: {MODEL_NAME}...")
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
+tokenizer = None
+model = None
 
-# Initialize DB
+def load_model():
+    global tokenizer, model
+    if tokenizer is None or model is None:
+        print(f"Memuat model AI ({MODEL_NAME})... Mohon tunggu sebentar pada analisis pertama.")
+        tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+        model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
+        print("Model berhasil dimuat!")
+
 with app.app_context():
     db.create_all()
 
-# Profanity List (Indonesian)
 PROFANITY_WORDS = ["anjing", "bangsat", "tai", "goblok", "kontol", "babi", "tolol", "bajingan", "asu", "monyet"]
 
 @app.route('/')
@@ -67,37 +69,22 @@ def analyze():
     if not text:
         return jsonify({'error': 'Teks tidak boleh kosong.'}), 400
 
-    # Sentiment Analysis
+    load_model()
     inputs = tokenizer(text, return_tensors="pt", truncation=True, padding=True, max_length=512)
     with torch.no_grad():
         outputs = model(**inputs)
         probs = softmax(outputs.logits, dim=1).numpy()[0]
         
-    # Map scores to labels
-    # Model labels: 0: positive, 1: neutral, 2: negative
-    label_map = {0: 'Positive', 1: 'Neutral', 2: 'Negative'}
-    
     top_label_idx = probs.argmax()
-    sentiment = label_map[top_label_idx]
+    sentiment = ['Positive', 'Neutral', 'Negative'][top_label_idx]
     top_score = float(probs[top_label_idx])
 
-    # Rule-based Profanity Filter
-    text_lower = text.lower()
-    contains_profanity = any(word in text_lower for word in PROFANITY_WORDS)
-
+    contains_profanity = any(word in text.lower() for word in PROFANITY_WORDS)
     if contains_profanity:
-        # Override if Positive or Neutral
-        if sentiment in ['Positive', 'Neutral']:
-            sentiment = 'Negative'
-            top_score = 0.99
-            # Adjust probs for breakdown display
-            probs = [0.005, 0.005, 0.99] 
-        elif sentiment == 'Negative':
-             if top_score < 0.99:
-                 top_score = 0.99
-                 probs[2] = 0.99
+        sentiment = 'Negative'
+        top_score = 0.99
+        probs = [0.005, 0.005, 0.99]
     
-    # Save to DB
     try:
         new_review = Review(text=text, sentiment=sentiment, confidence=top_score)
         db.session.add(new_review)
@@ -106,14 +93,8 @@ def analyze():
         db.session.rollback()
         print(f"Database error: {e}")
 
-    # Confidence breakdown for chart
-    confidence_breakdown = {
-        'Positive': float(probs[0]),
-        'Neutral': float(probs[1]),
-        'Negative': float(probs[2])
-    }
+    confidence_breakdown = dict(zip(['Positive', 'Neutral', 'Negative'], map(float, probs)))
 
-    # Wordcloud for this specific text
     wc_img = generate_wordcloud(text)
 
     return jsonify({
@@ -130,35 +111,24 @@ def get_dashboard_data():
         reviews = Review.query.order_by(Review.timestamp.desc()).all()
         total = len(reviews)
         
-        if total == 0:
-            return jsonify({
-                'summary': {'total': 0, 'positive': 0, 'neutral': 0, 'negative': 0, 'avg_confidence': 0},
-                'recent_reviews': [],
-                'wordclouds': {'positive': None, 'negative': None}
-            })
-
         pos_reviews = [r for r in reviews if r.sentiment == 'Positive']
         neu_reviews = [r for r in reviews if r.sentiment == 'Neutral']
         neg_reviews = [r for r in reviews if r.sentiment == 'Negative']
         
-        pos = len(pos_reviews)
-        neu = len(neu_reviews)
-        neg = len(neg_reviews)
-        avg_conf = sum(r.confidence for r in reviews) / total
+        avg_conf = sum(r.confidence for r in reviews) / total if total else 0
 
-        # Generate aggregate wordclouds (limit text size if too large)
         pos_text = " ".join([r.text for r in pos_reviews[:100]])
         neg_text = " ".join([r.text for r in neg_reviews[:100]])
         
         return jsonify({
             'summary': {
                 'total': total,
-                'positive': pos,
-                'neutral': neu,
-                'negative': neg,
+                'positive': len(pos_reviews),
+                'neutral': len(neu_reviews),
+                'negative': len(neg_reviews),
                 'avg_confidence': avg_conf
             },
-            'recent_reviews': [r.to_dict() for r in reviews[:50]], # Limit recent reviews in dashboard
+            'recent_reviews': [r.to_dict() for r in reviews[:50]],
             'wordclouds': {
                 'positive': generate_wordcloud(pos_text),
                 'negative': generate_wordcloud(neg_text)
@@ -183,7 +153,6 @@ def generate_wordcloud(text):
         return None
     
     try:
-        # Use WordCloud directly to generate PIL image (Thread-safe)
         wc = WordCloud(width=800, height=400, background_color='white', colormap='viridis')
         wordcloud_img = wc.generate(text).to_image()
         
