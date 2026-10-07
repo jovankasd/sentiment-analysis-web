@@ -2,13 +2,33 @@
 __pycache__/
 *.py[cod]
 *$py.class
-venv/
-.env
+*.so
 
-# Flask/SQLAlchemy
+# Environments
+.env
+.venv
+env/
+venv/
+
+# SQLite Database (Do not commit user data)
 instance/
+*.sqlite3
 *.db
 
-# OS
+# Node (Frontend/UI builds if added later)
+node_modules/
+dist/
+.npm/
+
+# OS generated files
 .DS_Store
 Thumbs.db
+ehthumbs.db
+
+# IDEs and Editors
+.vscode/
+.idea/
+
+# Machine Learning / AI
+.cache/
+.huggingface/
