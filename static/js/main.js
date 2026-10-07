@@ -13,8 +13,13 @@ async function analyzeSentiment() {
 
     // UI Loading State
     btn.disabled = true;
-    spinner.style.display = 'block';
+    const rightPanel = document.getElementById('rightPanel');
+    rightPanel.style.display = 'block';
+    spinner.style.display = 'flex';
     resultSection.style.display = 'none';
+    
+    // Scroll up to the loading area
+    rightPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     try {
         const response = await fetch('/analyze', {
@@ -52,15 +57,13 @@ function displayResults(data) {
     sentimentBadge.textContent = data.sentiment;
     confidenceScore.textContent = `${(data.confidence_score * 100).toFixed(2)}%`;
 
-    // Update Badge Style
-    sentimentBadge.className = 'sentiment-badge'; // reset
-    if (data.sentiment === 'Positive' || data.sentiment === 'positive') {
-        sentimentBadge.classList.add('sentiment-positive');
-    } else if (data.sentiment === 'Negative' || data.sentiment === 'negative') {
-        sentimentBadge.classList.add('sentiment-negative');
-    } else {
-        sentimentBadge.classList.add('sentiment-neutral');
-    }
+    // Update Badge Style & Theme
+    sentimentBadge.className = 'sentiment-badge';
+    document.body.className = ''; 
+
+    const theme = data.sentiment.toLowerCase();
+    sentimentBadge.classList.add(`sentiment-${theme}`);
+    document.body.classList.add(`theme-${theme}`);
 
     // Update Wordcloud
     if (data.wordcloud) {
@@ -72,8 +75,9 @@ function displayResults(data) {
 
     // Show Results
     resultSection.style.display = 'grid';
-    // Scroll to results
-    resultSection.scrollIntoView({ behavior: 'smooth' });
+    
+    // Scroll up to the results area since the form is now at the bottom
+    document.getElementById('rightPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderChart(confidenceData) {

@@ -10,13 +10,13 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>
+<body class="theme-neutral">
     <div class="container dashboard-container">
         <header>
             <p>Ringkasan performa dan integritas data analisis.</p>
             <div style="display: flex; gap: 1rem; margin-top: 1rem;">
                 <a href="/" class="nav-link">Kembali ke Beranda</a>
-                <button onclick="clearHistory()" style="background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.25rem 0.75rem; border-radius: 0.25rem; cursor: pointer; font-size: 0.9rem;">Hapus Riwayat</button>
+                <button onclick="clearHistory()" class="btn-danger-outline">Hapus Riwayat</button>
             </div>
         </header>
 
@@ -49,9 +49,10 @@
             <div class="charts-grid">
                 <div class="card chart-card">
                     <h3>Distribusi Sentimen</h3>
-                    <canvas id="dashboardChart"></canvas>
+                    <div style="position: relative; width: 100%; max-width: 250px; margin: 0 auto;">
+                        <canvas id="dashboardChart"></canvas>
+                    </div>
                 </div>
-                <!-- Optional: Line chart could go here if we implemented time series query similarly -->
             </div>
 
             <!-- Wordclouds Section -->

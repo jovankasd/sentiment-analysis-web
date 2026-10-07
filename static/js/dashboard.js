@@ -18,16 +18,23 @@ async function loadDashboardData() {
         renderDashboardChart(data.summary);
 
         // Update Wordclouds
+        const wcPos = document.getElementById('wcPositive');
+        const wcNeg = document.getElementById('wcNegative');
+        
         if (data.wordclouds.positive) {
-            document.getElementById('wcPositive').src = 'data:image/png;base64,' + data.wordclouds.positive;
+            wcPos.src = 'data:image/png;base64,' + data.wordclouds.positive;
+            wcPos.style.display = 'block';
         } else {
-            document.getElementById('wcPositive').alt = 'Belum ada data positif';
+            wcPos.style.display = 'none';
+            wcPos.parentElement.insertAdjacentHTML('beforeend', '<p style="color: var(--text-secondary); margin-top: 1rem; text-align: center;">Belum ada data</p>');
         }
 
         if (data.wordclouds.negative) {
-            document.getElementById('wcNegative').src = 'data:image/png;base64,' + data.wordclouds.negative;
+            wcNeg.src = 'data:image/png;base64,' + data.wordclouds.negative;
+            wcNeg.style.display = 'block';
         } else {
-            document.getElementById('wcNegative').alt = 'Belum ada data negatif';
+            wcNeg.style.display = 'none';
+            wcNeg.parentElement.insertAdjacentHTML('beforeend', '<p style="color: var(--text-secondary); margin-top: 1rem; text-align: center;">Belum ada data</p>');
         }
 
         // Populate Table
@@ -64,6 +71,13 @@ function renderDashboardChart(summary) {
 function renderTable(reviews) {
     const tbody = document.querySelector('#reviewsTable tbody');
     tbody.innerHTML = '';
+
+    if (!reviews || reviews.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="5" style="text-align: center; color: var(--text-secondary); padding: var(--space-8);">Belum ada data ulasan.</td>`;
+        tbody.appendChild(tr);
+        return;
+    }
 
     reviews.forEach(review => {
         const tr = document.createElement('tr');

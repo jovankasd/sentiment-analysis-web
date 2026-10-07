@@ -10,7 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>
+<body class="theme-neutral">
     <div class="container">
         <header>
             <h1>Analisis Sentimen AI</h1>
@@ -21,31 +21,44 @@
             </div>
         </header>
 
-        <main>
+        <main id="mainContainer" style="display: flex; flex-direction: column; gap: var(--space-8);">
+            <!-- Panel Loading & Hasil (Di Atas) -->
+            <div id="rightPanel" style="display: none;">
+                <div id="loading" class="card skeleton-container" aria-busy="true">
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text-short" style="margin-bottom: 2rem;"></div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-text" style="height: 150px;"></div>
+                </div>
+
+                <div id="resultSection" class="results-grid" style="display: none;">
+                    <div class="card sentiment-card">
+                        <h3>Hasil Analisis</h3>
+                        <div id="sentimentResult" class="sentiment-badge"></div>
+                        <p>Confidence Score: <span id="confidenceScore"></span></p>
+                    </div>
+
+                    <div class="card chart-card">
+                        <h3>Distribusi Sentimen</h3>
+                        <div style="position: relative; width: 100%; max-width: 250px; margin: 0 auto;">
+                            <canvas id="sentimentChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card wordcloud-card">
+                        <h3>Wordcloud Dominan</h3>
+                        <img id="wordcloudImg" alt="Wordcloud akan muncul di sini" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Input (Di Bawah) -->
             <div class="card input-section">
                 <textarea id="inputText"
                     placeholder="Masukkan ulasan atau teks berbahasa Indonesia di sini..."></textarea>
                 <div class="button-container">
                     <button id="analyzeBtn" onclick="analyzeSentiment()">Analisis Sekarang</button>
-                    <div id="loading" class="spinner" style="display: none;"></div>
-                </div>
-            </div>
-
-            <div id="resultSection" class="results-grid" style="display: none;">
-                <div class="card sentiment-card">
-                    <h3>Hasil Analisis</h3>
-                    <div id="sentimentResult" class="sentiment-badge"></div>
-                    <p>Confidence Score: <span id="confidenceScore"></span></p>
-                </div>
-
-                <div class="card chart-card">
-                    <h3>Distribusi Sentimen</h3>
-                    <canvas id="sentimentChart"></canvas>
-                </div>
-
-                <div class="card wordcloud-card">
-                    <h3>Wordcloud Dominan</h3>
-                    <img id="wordcloudImg" alt="Wordcloud akan muncul di sini" />
                 </div>
             </div>
         </main>
